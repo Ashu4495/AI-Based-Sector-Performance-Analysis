@@ -3,8 +3,7 @@
  * Handles requests to FastAPI backend with proxy support and structured error handling.
  */
 
-const API_BASE_URL =
-  import.meta.env.VITE_API_URL || (import.meta.env.DEV ? '/api' : '');
+const API_BASE_URL = import.meta.env.VITE_API_URL || '/api';
 
 async function fetchJson(endpoint, options = {}) {
   const url = `${API_BASE_URL}${endpoint}`;

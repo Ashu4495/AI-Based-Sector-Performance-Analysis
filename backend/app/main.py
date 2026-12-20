@@ -4,12 +4,10 @@ Exposes REST API endpoints serving sector leaderboard, details, forecasts, healt
 """
 
 from contextlib import asynccontextmanager
-from pathlib import Path
 import threading
 from fastapi import FastAPI, Query, Request
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import FileResponse, JSONResponse
-from fastapi.staticfiles import StaticFiles
+from fastapi.responses import JSONResponse
 
 from backend.app.api.routes_backtest import router as backtest_router
 from backend.app.api.routes_forecast import router as forecast_router
@@ -116,20 +114,6 @@ app.include_router(sectors_router)
 app.include_router(forecast_router)
 app.include_router(health_router)
 app.include_router(backtest_router)
-
-# Serve built React frontend in single-service production deployments (e.g. Railway)
-FRONTEND_DIST_DIR = Path(__file__).resolve().parent.parent.parent / "frontend" / "dist"
-if FRONTEND_DIST_DIR.exists():
-    assets_dir = FRONTEND_DIST_DIR / "assets"
-    if assets_dir.exists():
-        app.mount("/assets", StaticFiles(directory=str(assets_dir)), name="assets")
-
-    @app.get("/{full_path:path}", include_in_schema=False)
-    def serve_frontend(full_path: str):
-        candidate = FRONTEND_DIST_DIR / full_path
-        if full_path and candidate.is_file():
-            return FileResponse(str(candidate))
-        return FileResponse(str(FRONTEND_DIST_DIR / "index.html"))
 
 
 if __name__ == "__main__":

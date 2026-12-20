@@ -1,0 +1,11 @@
+services:
+  - type: web
+    name: marketpulse-ai
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /healthcheck
+    autoDeploy: true
+    envVars:
+      - key: PORT
+        value: 8000
