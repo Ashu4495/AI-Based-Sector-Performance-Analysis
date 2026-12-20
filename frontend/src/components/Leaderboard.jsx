@@ -52,11 +52,10 @@ export default function Leaderboard({ sectors = [], onSelectSector, selectedSect
                 <tr
                   key={item.sector}
                   onClick={() => onSelectSector(item.sector)}
-                  className={`cursor-pointer transition-colors ${
-                    isSelected
-                      ? 'bg-brand-subtle/40 border-l-2 border-brand'
-                      : 'hover:bg-surface-hover'
-                  }`}
+                  className={`cursor-pointer transition-colors ${isSelected
+                    ? 'bg-brand-subtle/40 border-l-2 border-brand'
+                    : 'hover:bg-surface-hover'
+                    }`}
                 >
                   {/* Rank & Sector */}
                   <td className="py-3.5 px-4">
