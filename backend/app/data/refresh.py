@@ -14,7 +14,11 @@ import pandas as pd
 from backend.app.core.logging import logger
 from backend.app.data.clean import clean_and_align_sectors
 from backend.app.data.fetch import fetch_all_sectors
-from backend.app.features.engineer import FEATURES_PARQUET_PATH, build_full_feature_store
+from backend.app.features.engineer import (
+    FEATURES_CSV_PATH,
+    FEATURES_PARQUET_PATH,
+    build_full_feature_store,
+)
 
 _refresh_lock = threading.Lock()
 _last_refresh_status: Dict[str, Any] = {
@@ -29,10 +33,13 @@ _last_refresh_status: Dict[str, Any] = {
 
 def get_cached_latest_date() -> str | None:
     """Returns the latest trading date currently in the feature store (YYYY-MM-DD), or None."""
-    if not FEATURES_PARQUET_PATH.exists():
-        return None
     try:
-        dates = pd.read_parquet(FEATURES_PARQUET_PATH, columns=["Date"])
+        if FEATURES_PARQUET_PATH.exists():
+            dates = pd.read_parquet(FEATURES_PARQUET_PATH, columns=["Date"])
+        elif FEATURES_CSV_PATH.exists():
+            dates = pd.read_csv(FEATURES_CSV_PATH, usecols=["Date"])
+        else:
+            return None
         if dates.empty:
             return None
         return pd.to_datetime(dates["Date"]).max().strftime("%Y-%m-%d")

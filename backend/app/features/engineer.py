@@ -249,10 +249,14 @@ def build_full_feature_store(clean_df: pd.DataFrame) -> Tuple[pd.DataFrame, Dict
 
 
 def load_feature_store() -> pd.DataFrame:
-    """Loads feature store from storage."""
-    if not FEATURES_PARQUET_PATH.exists():
-        raise FileNotFoundError(f"Feature store not found at {FEATURES_PARQUET_PATH}. Run engineer pipeline first.")
-    return pd.read_parquet(FEATURES_PARQUET_PATH)
+    """Loads feature store from storage (falls back to CSV if parquet is absent, e.g. fresh container)."""
+    if FEATURES_PARQUET_PATH.exists():
+        return pd.read_parquet(FEATURES_PARQUET_PATH)
+    if FEATURES_CSV_PATH.exists():
+        df = pd.read_csv(FEATURES_CSV_PATH)
+        df["Date"] = pd.to_datetime(df["Date"])
+        return df
+    raise FileNotFoundError(f"Feature store not found at {FEATURES_PARQUET_PATH}. Run engineer pipeline first.")
 
 
 if __name__ == "__main__":
