@@ -7,15 +7,6 @@
 
 An end-to-end AI-driven NSE sectoral index analysis, forecasting, and health classification dashboard designed for quantitative researchers and retail investors. MarketPulse AI combines live daily market data, pure `pandas`/`numpy` technical feature engineering, machine learning sector health classification, short-term return forecasting, and TreeSHAP explainability in one platform.
 
-* **Live Demo (Frontend on Vercel):** [https://ai-based-sector-performance-analysi.vercel.app/](https://ai-based-sector-performance-analysi.vercel.app/)
-* **Live API (Backend on Render):** [https://ai-based-sector-performance-analysis-g1rr.onrender.com](https://ai-based-sector-performance-analysis-g1rr.onrender.com)
-* **Interactive API Docs:** [https://ai-based-sector-performance-analysis-g1rr.onrender.com/docs](https://ai-based-sector-performance-analysis-g1rr.onrender.com/docs)
-* **GitHub Repository:** [Ashu4495/AI-Based-Sector-Performance-Analysis](https://github.com/Ashu4495/AI-Based-Sector-Performance-Analysis)
-
-> **Note:** Render's free tier spins down after ~15 minutes of inactivity, so the very first request after a break may take ~30–50 seconds while the backend wakes up.
-
----
-
 ## 1. Project Overview
 
 MarketPulse AI analyzes India's **8 major NSE sectors** (`IT`, `BANK`, `AUTO`, `PHARMA`, `FMCG`, `METAL`, `ENERGY`, `REALTY`) relative to the **NIFTY 50** benchmark. It evaluates each sector's health (`Strong Buy` → `Strong Avoid`), forecasts 5-day directional returns, explains every prediction with **TreeSHAP**, and simulates a monthly sector-rotation strategy.
