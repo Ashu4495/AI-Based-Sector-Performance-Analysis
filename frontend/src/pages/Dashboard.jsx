@@ -1,5 +1,5 @@
 import React from 'react';
-import { TrendingUp, Activity, ArrowRight, ShieldAlert, Sparkles, Filter } from 'lucide-react';
+import { TrendingUp, Activity, ArrowRight, ShieldAlert, Sparkles, RefreshCw } from 'lucide-react';
 import Leaderboard from '../components/Leaderboard';
 import HealthBadge from '../components/HealthBadge';
 
@@ -9,6 +9,9 @@ export default function Dashboard({
   onOpenBacktest,
   selectedSector,
   asOfDate,
+  backtestMetrics,
+  onRefresh,
+  refreshing = false,
 }) {
   // Breadth metrics
   const strongBuys = sectors.filter((s) => s.health_label === 'Strong Buy').length;
@@ -17,9 +20,31 @@ export default function Dashboard({
   const avoids = sectors.filter((s) => s.health_label === 'Avoid' || s.health_label === 'Strong Avoid').length;
 
   const topPick = sectors.length > 0 ? sectors[0] : null;
+  const strategyCagr = backtestMetrics?.strategy?.cagr_pct;
+  const benchmarkCagr = backtestMetrics?.benchmark?.cagr_pct;
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+      {/* Live Data Status & Manual Refresh Bar */}
+      <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-mono text-muted">
+        <div className="flex items-center gap-2">
+          <span className="w-2 h-2 rounded-full bg-signal-buy" />
+          <span>
+            Live yfinance data{asOfDate ? ` · As of ${asOfDate}` : ''} · Auto-updates daily
+          </span>
+        </div>
+        {onRefresh && (
+          <button
+            onClick={onRefresh}
+            disabled={refreshing}
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded bg-surface border border-subtle hover:border-brand/50 text-primary transition-colors cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
+          >
+            <RefreshCw className={`w-3.5 h-3.5 text-brand ${refreshing ? 'animate-spin' : ''}`} />
+            <span>{refreshing ? 'Refreshing...' : 'Refresh Live Data'}</span>
+          </button>
+        )}
+      </div>
+
       {/* Top summary chips */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
         {/* Top Pick */}
@@ -90,7 +115,13 @@ export default function Dashboard({
               <ArrowRight className="w-4 h-4 text-brand transition-transform group-hover:translate-x-1" />
             </div>
             <div className="text-xs font-mono text-muted mt-1">
-              CAGR: <span className="text-signal-buy font-semibold">+22.58%</span> vs +11.29% NIFTY
+              {strategyCagr != null && benchmarkCagr != null ? (
+                <>
+                  CAGR: <span className="text-signal-buy font-semibold">{strategyCagr >= 0 ? '+' : ''}{strategyCagr.toFixed(2)}%</span> vs {benchmarkCagr >= 0 ? '+' : ''}{benchmarkCagr.toFixed(2)}% NIFTY
+                </>
+              ) : (
+                'Loading live backtest metrics...'
+              )}
             </div>
           </div>
         </div>
@@ -133,6 +164,22 @@ export default function Dashboard({
                   </button>
                 );
               })}
+            </div>
+          </div>
+
+          {/* Quick Metric Guide */}
+          <div className="bg-surface border border-subtle rounded p-4 space-y-2.5">
+            <h3 className="text-xs font-mono uppercase tracking-wider text-muted font-semibold pb-2 border-b border-subtle">
+              Quick Guide
+            </h3>
+            <ul className="space-y-2 text-[11px] font-body text-muted leading-relaxed">
+              <li><strong className="text-primary">Health Label:</strong> AI rating based on 22 technical &amp; relative-strength signals.</li>
+              <li><strong className="text-primary">Rel vs NIFTY:</strong> Positive means the sector beat NIFTY 50 over the last 20 trading days.</li>
+              <li><strong className="text-primary">RSI (14):</strong> Above 70 = overbought, below 30 = oversold, ~50 = balanced.</li>
+              <li><strong className="text-primary">5D Forecast:</strong> Expected return over the next 5 trading sessions.</li>
+            </ul>
+            <div className="pt-2 border-t border-subtle text-[10px] font-mono text-muted">
+              For research &amp; learning only — not financial advice.
             </div>
           </div>
         </div>

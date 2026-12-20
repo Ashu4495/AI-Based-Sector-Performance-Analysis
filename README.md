@@ -136,28 +136,30 @@ AI-Based-Sector-Performance-Analysis/
 │   │   ├── api/             # FastAPI REST endpoints
 │   │   ├── backtest/        # Sector rotation strategy simulator
 │   │   ├── core/            # Configuration and logging
-│   │   ├── data/            # Data fetching and storage
+│   │   ├── data/            # Live fetching, cleaning, daily refresh, and storage
 │   │   ├── features/        # Technical indicator engineering
-│   │   ├── models/          # ML training, prediction, and SHAP logic
+│   │   ├── models/          # ML training, prediction, SHAP logic, and artifacts
 │   │   ├── schemas/         # Pydantic response models
 │   │   └── main.py          # FastAPI application entry point
-│   ├── tests/               # Pytest suite
-│   └── requirements.txt     # Duplicate requirements (removed in cleanup)
+│   ├── scripts/             # Standalone utility scripts (verify_tickers.py)
+│   └── tests/               # Pytest suite
 │
 ├── frontend/
-│   ├── public/              # Static assets (logos, icons)
+│   ├── public/              # Static assets (logo.png)
 │   ├── src/
 │   │   ├── api/             # API client wrapper
 │   │   ├── components/      # Reusable React components (Charts, Navbar)
 │   │   ├── context/         # Theme context
-│   │   ├── pages/           # Application views (Dashboard, SectorDetail)
+│   │   ├── pages/           # Application views (Landing, Dashboard, SectorDetail, Backtest)
 │   │   ├── styles/          # CSS and Tailwind tokens
 │   │   ├── App.jsx          # Main React router/state wrapper
+│   │   ├── index.css        # Global styles
 │   │   └── main.jsx         # React entry point
 │   ├── package.json         # Frontend dependencies
 │   └── vite.config.js       # Vite bundler config
 │
 ├── .gitignore
+├── package.json             # Root scripts (`npm run dev` starts both servers)
 ├── Procfile                 # Deployment configuration for Render/Heroku
 ├── README.md
 ├── pytest.ini

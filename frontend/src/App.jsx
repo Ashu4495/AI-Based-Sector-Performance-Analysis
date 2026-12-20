@@ -11,7 +11,10 @@ export default function App() {
   const [activePage, setActivePage] = useState('landing');
   const [selectedSector, setSelectedSector] = useState('IT');
   const [sectors, setSectors] = useState([]);
+  const [asOfDate, setAsOfDate] = useState(null);
+  const [backtestMetrics, setBacktestMetrics] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState(null);
 
   const fetchSectors = () => {
@@ -21,6 +24,7 @@ export default function App() {
       .getSectors()
       .then((res) => {
         setSectors(res.sectors || []);
+        setAsOfDate(res.as_of_date || null);
         if (res.sectors && res.sectors.length > 0 && !selectedSector) {
           setSelectedSector(res.sectors[0].sector);
         }
@@ -32,8 +36,34 @@ export default function App() {
       });
   };
 
+  const fetchBacktestSummary = () => {
+    api
+      .getBacktest()
+      .then((res) => {
+        setBacktestMetrics(res.metrics || null);
+      })
+      .catch(() => {
+        // Non-blocking for summary card
+      });
+  };
+
+  const handleRefreshLive = async () => {
+    if (refreshing) return;
+    setRefreshing(true);
+    try {
+      await api.refreshData();
+      fetchSectors();
+      fetchBacktestSummary();
+    } catch (err) {
+      setError(err.message || 'Failed to refresh live market data');
+    } finally {
+      setRefreshing(false);
+    }
+  };
+
   useEffect(() => {
     fetchSectors();
+    fetchBacktestSummary();
   }, []);
 
   const handleSelectSector = (sectorKey) => {
@@ -91,6 +121,10 @@ export default function App() {
                 onSelectSector={handleSelectSector}
                 onOpenBacktest={() => setActivePage('backtest')}
                 selectedSector={selectedSector}
+                asOfDate={asOfDate}
+                backtestMetrics={backtestMetrics}
+                onRefresh={handleRefreshLive}
+                refreshing={refreshing}
               />
             )}
 
@@ -128,4 +162,3 @@ export default function App() {
     </div>
   );
 }
-

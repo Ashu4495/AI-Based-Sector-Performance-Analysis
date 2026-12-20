@@ -11,7 +11,6 @@ from pathlib import Path
 from typing import Dict, List, Optional, Tuple
 import numpy as np
 import pandas as pd
-import pandas_ta as ta
 
 from backend.app.core.config import (
     BENCHMARK,
@@ -81,51 +80,42 @@ def compute_sector_technical_features(df_sector: pd.DataFrame) -> pd.DataFrame:
     df["return_5d"] = df["Close"].pct_change(5)
     df["return_20d"] = df["Close"].pct_change(20)
 
-    # 2. Momentum Indicators
-    df["rsi_14"] = ta.rsi(df["Close"], length=14)
+    # 2. Momentum Indicators (pure pandas/numpy equivalents of pandas_ta)
+    delta = df["Close"].diff()
+    gain = delta.clip(lower=0.0)
+    loss = -delta.clip(upper=0.0)
+    avg_gain = gain.ewm(alpha=1 / 14, min_periods=14, adjust=False).mean()
+    avg_loss = loss.ewm(alpha=1 / 14, min_periods=14, adjust=False).mean()
+    rs = avg_gain / avg_loss.replace(0, np.nan)
+    rsi = 100.0 - (100.0 / (1.0 + rs))
+    df["rsi_14"] = rsi.where(avg_loss != 0, np.where(avg_gain > 0, 100.0, 50.0)).where(avg_gain.notna(), np.nan)
 
-    macd_df = ta.macd(df["Close"], fast=12, slow=26, signal=9)
-    if macd_df is not None and not macd_df.empty:
-        df["macd"] = macd_df.iloc[:, 0]
-        df["macd_hist"] = macd_df.iloc[:, 1]
-        df["macd_signal"] = macd_df.iloc[:, 2]
-    else:
-        ema12 = df["Close"].ewm(span=12, adjust=False).mean()
-        ema26 = df["Close"].ewm(span=26, adjust=False).mean()
-        df["macd"] = ema12 - ema26
-        df["macd_signal"] = df["macd"].ewm(span=9, adjust=False).mean()
-        df["macd_hist"] = df["macd"] - df["macd_signal"]
+    ema12 = df["Close"].ewm(span=12, adjust=False).mean()
+    ema26 = df["Close"].ewm(span=26, adjust=False).mean()
+    df["macd"] = ema12 - ema26
+    df["macd_signal"] = df["macd"].ewm(span=9, adjust=False).mean()
+    df["macd_hist"] = df["macd"] - df["macd_signal"]
 
-    df["roc_10"] = ta.roc(df["Close"], length=10)
-    if df["roc_10"] is None or df["roc_10"].isna().all():
-        df["roc_10"] = df["Close"].pct_change(10) * 100
-
-    df["roc_20"] = ta.roc(df["Close"], length=20)
-    if df["roc_20"] is None or df["roc_20"].isna().all():
-        df["roc_20"] = df["Close"].pct_change(20) * 100
+    df["roc_10"] = df["Close"].pct_change(10) * 100
+    df["roc_20"] = df["Close"].pct_change(20) * 100
 
     # 3. Volatility Indicators
     df["volatility_5d"] = df["return_1d"].rolling(window=5).std() * np.sqrt(252)
     df["volatility_20d"] = df["return_1d"].rolling(window=20).std() * np.sqrt(252)
-    
-    atr = ta.atr(df["High"], df["Low"], df["Close"], length=14)
-    if atr is not None:
-        df["atr_14"] = atr
-    else:
-        tr = np.maximum(
-            df["High"] - df["Low"],
-            np.maximum(
-                (df["High"] - df["Close"].shift(1)).abs(),
-                (df["Low"] - df["Close"].shift(1)).abs()
-            )
-        )
-        df["atr_14"] = tr.rolling(window=14).mean()
 
+    tr = np.maximum(
+        df["High"] - df["Low"],
+        np.maximum(
+            (df["High"] - df["Close"].shift(1)).abs(),
+            (df["Low"] - df["Close"].shift(1)).abs()
+        )
+    )
+    df["atr_14"] = pd.Series(tr, index=df.index).ewm(alpha=1 / 14, min_periods=14, adjust=False).mean()
     df["atr_ratio"] = df["atr_14"] / df["Close"]
 
     # 4. Trend & Moving Averages
-    df["ema_20"] = ta.ema(df["Close"], length=20)
-    df["sma_50"] = ta.sma(df["Close"], length=50)
+    df["ema_20"] = df["Close"].ewm(span=20, min_periods=20, adjust=False).mean()
+    df["sma_50"] = df["Close"].rolling(window=50).mean()
 
     # Relative distances
     df["price_to_ema20"] = (df["Close"] - df["ema_20"]) / df["ema_20"]
@@ -134,9 +124,9 @@ def compute_sector_technical_features(df_sector: pd.DataFrame) -> pd.DataFrame:
 
     # 5. Volume Indicators
     vol = df["Volume"].replace(0, np.nan).ffill().fillna(1.0)
-    df["volume_pct_change_5d"] = vol.pct_change(5).fillna(0.0)
+    df["volume_pct_change_5d"] = vol.pct_change(5).fillna(0.0).clip(-1.0, 5.0)
     vol_sma20 = vol.rolling(window=20).mean()
-    df["volume_ratio_20d"] = (vol / vol_sma20).fillna(1.0)
+    df["volume_ratio_20d"] = (vol / vol_sma20).fillna(1.0).clip(0.0, 10.0)
 
     return df
 

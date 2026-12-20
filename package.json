@@ -1,0 +1,13 @@
+{
+  "name": "marketpulse-ai",
+  "private": true,
+  "scripts": {
+    "backend": "python -m uvicorn backend.app.main:app --port 8000 --reload",
+    "frontend": "npm --prefix frontend run dev",
+    "dev": "concurrently -k -n BACKEND,FRONTEND -c cyan,magenta \"npm run backend\" \"npm run frontend\"",
+    "start": "npm run dev"
+  },
+  "devDependencies": {
+    "concurrently": "^10.0.5"
+  }
+}

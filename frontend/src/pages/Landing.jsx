@@ -148,12 +148,67 @@ export default function Landing({ sectors = [], onExplore, onSelectSector }) {
             </div>
             <div className="flex items-center gap-2">
               <CheckCircle2 className="w-4 h-4 text-brand shrink-0" />
-              <span>Strictly zero lookahead bias</span>
+              <span>Updates daily from live market data</span>
             </div>
             <div className="flex items-center gap-2">
               <CheckCircle2 className="w-4 h-4 text-brand shrink-0" />
               <span>Benchmarked vs NIFTY 50</span>
             </div>
+          </div>
+        </div>
+      </section>
+
+      {/* 5. Why We Analyze This — Plain-English Guide */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="border border-subtle rounded bg-surface p-6 space-y-6">
+          <div className="max-w-3xl">
+            <h2 className="font-display text-xl font-bold text-primary">Why We Analyze Sectors &amp; These Indicators</h2>
+            <p className="text-xs sm:text-sm text-muted font-body mt-1.5 leading-relaxed">
+              Markets move in cycles — money regularly rotates from weak sectors into stronger ones. Instead of guessing individual stocks, tracking entire NSE sectors relative to NIFTY 50 helps you spot broad momentum, avoid lagging themes, and understand <em>why</em> the model rates a sector bullish or bearish.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            <div className="bg-base border border-subtle rounded p-4 space-y-1.5">
+              <h3 className="font-body font-semibold text-sm text-primary">Relative Strength vs NIFTY 50</h3>
+              <p className="text-xs text-muted font-body leading-relaxed">
+                A sector going up isn't enough — we compare it against NIFTY 50 to see if it is actually <strong>outperforming</strong> the broader market.
+              </p>
+            </div>
+            <div className="bg-base border border-subtle rounded p-4 space-y-1.5">
+              <h3 className="font-body font-semibold text-sm text-primary">Momentum (RSI, MACD, ROC)</h3>
+              <p className="text-xs text-muted font-body leading-relaxed">
+                Shows whether buying or selling pressure is accelerating, or if a sector is overbought (RSI above 70) or oversold (RSI below 30).
+              </p>
+            </div>
+            <div className="bg-base border border-subtle rounded p-4 space-y-1.5">
+              <h3 className="font-body font-semibold text-sm text-primary">Trend (EMA 20 &amp; SMA 50)</h3>
+              <p className="text-xs text-muted font-body leading-relaxed">
+                Measures whether price sits above or below short- and medium-term averages to confirm sustained uptrends or weakening pullbacks.
+              </p>
+            </div>
+            <div className="bg-base border border-subtle rounded p-4 space-y-1.5">
+              <h3 className="font-body font-semibold text-sm text-primary">Risk &amp; Volatility (ATR)</h3>
+              <p className="text-xs text-muted font-body leading-relaxed">
+                Tracks how sharply a sector swings day to day. Higher volatility increases risk and widens the 5-day forecast uncertainty range.
+              </p>
+            </div>
+            <div className="bg-base border border-subtle rounded p-4 space-y-1.5">
+              <h3 className="font-body font-semibold text-sm text-primary">Health Labels &amp; SHAP Drivers</h3>
+              <p className="text-xs text-muted font-body leading-relaxed">
+                Groups signals into <strong>Strong Buy → Strong Avoid</strong> and uses SHAP to show exactly which indicators pushed that label.
+              </p>
+            </div>
+            <div className="bg-base border border-subtle rounded p-4 space-y-1.5">
+              <h3 className="font-body font-semibold text-sm text-primary">5-Day Forecast &amp; Backtest</h3>
+              <p className="text-xs text-muted font-body leading-relaxed">
+                Estimates short-term direction with a confidence band and compares monthly rotation against simply holding NIFTY 50 over time.
+              </p>
+            </div>
+          </div>
+
+          <div className="pt-3 border-t border-subtle text-[11px] font-mono text-muted leading-relaxed">
+            <strong>Note:</strong> MarketPulse AI is for educational and research purposes only — not financial advice. ML predictions and historical backtests cannot guarantee future market performance.
           </div>
         </div>
       </section>

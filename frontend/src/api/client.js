@@ -3,7 +3,8 @@
  * Handles requests to FastAPI backend with proxy support and structured error handling.
  */
 
-const API_BASE_URL = import.meta.env.VITE_API_URL || '/api';
+const API_BASE_URL =
+  import.meta.env.VITE_API_URL || (import.meta.env.DEV ? '/api' : '');
 
 async function fetchJson(endpoint, options = {}) {
   const url = `${API_BASE_URL}${endpoint}`;
@@ -64,4 +65,14 @@ export const api = {
    * Fetches full sector rotation backtest metrics, trade logs, and equity curves
    */
   getBacktest: () => fetchJson('/backtest'),
+
+  /**
+   * Triggers a live market data refresh from yfinance on the backend
+   */
+  refreshData: () => fetchJson('/refresh', { method: 'POST' }),
+
+  /**
+   * Fetches metadata about the latest market data refresh
+   */
+  getRefreshStatus: () => fetchJson('/refresh/status'),
 };
